@@ -10,47 +10,34 @@ export default async function dustyshed() {
         ['Part 1', part1, 'input.txt', 236505828],
         null,
         ['Part 2 test 1', part2, 'sampleData1.txt', 193050],
-        ['Part 2', part2, 'input.txt', null],
+        ['Part 2', part2, 'input.txt', 275757876],
     ], parseData);
 }
 
 type Data = ReturnType<typeof parseData>;
 function parseData(_data: string[]) {
-    return _data;
+    const counts: { [id: string]: number } = {}
+
+    for (const id of _data)
+        counts[id] = (counts[id] ?? 0) + 1
+
+    return (Object.keys(counts)).sort((a, b) => counts[b] - counts[a]);
 }
 
 async function part1(data: Data): Promise<number> {
-    const counts: { [id: string]: number } = {}
-
-    for (const line of data) {
-        const id = parseInt(line);
-        if (!counts[id])
-            counts[id] = 1
-        else
-            counts[id]++;
-    }
-
-    console.log(counts);
-
-    let sortedIds = (Object.keys(counts)).sort((a, b) => counts[b] - counts[a]);
-    console.log(parseInt(sortedIds[0]) * parseInt(sortedIds[1]) * parseInt(sortedIds[2]));
-    return parseInt(sortedIds[0]) * parseInt(sortedIds[1]) * parseInt(sortedIds[2]);
+    return part0(data);
 }
 
 async function part2(data: Data): Promise<number> {
-    const counts: { [id: string]: number } = {}
+    return part0(data, true);
+}
 
-    for (const line of data) {
-        const id = parseInt(line);
-        if (!counts[id])
-            counts[id] = 1
-        else
-            counts[id]++;
-    }
+function part0(sortedIds: string[], last = false, take = 3) {
+    let result = 1;
+    const lastI = sortedIds.length - 1;
 
-    console.log(counts);
+    for (let i = 0; i < take; i++)
+        result *= parseInt(last ? sortedIds[lastI - i] : sortedIds[i]);
 
-    let sortedIds = (Object.keys(counts)).sort((a, b) => counts[a] - counts[b]);
-    console.log(parseInt(sortedIds[0]) * parseInt(sortedIds[1]) * parseInt(sortedIds[2]));
-    return parseInt(sortedIds[0]) * parseInt(sortedIds[1]) * parseInt(sortedIds[2]);
+    return result;
 }
