@@ -7,7 +7,8 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "getDay": "node ./build/getDay.js",
     "encrypt": "node ./build/encrypt.js",
-    "decrypt": "node ./build/decrypt.js"
+    "decrypt": "node ./build/decrypt.js",
+    "start": "ts-node index.ts"
   },
   "author": "deerware Milan Jelínek",
   "private": true,
@@ -18,6 +19,7 @@
     "axios": "^1.7.8",
     "decimal.js": "^10.4.3",
     "mathjs": "^14.0.1",
+    "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
     "typescript": "^5.9.2",
     "vitest": "^3.2.4",
