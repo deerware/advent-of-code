@@ -4,10 +4,8 @@
   "description": "Advent of code 2023",
   "main": "build/index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "getDay": "node ./build/getDay.js",
-    "encrypt": "node ./build/encrypt.js",
-    "decrypt": "node ./build/decrypt.js",
+    "test": "vitest",
+    "getDay": "ts-node getDay.ts",
     "start": "ts-node index.ts"
   },
   "author": "deerware Milan Jelínek",

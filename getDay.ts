@@ -4,9 +4,8 @@ import axios from "axios";
 import strBetween from "./helpers/str";
 import fs from "fs";
 import { colors } from "./types";
-import inputCrypt from "./inputCrypt";
 
-const defaultYear = 2025;
+const defaultYear = 2026;
 const defaultDay = new Date().getDate();
 const session = fs.readFileSync('secrets/session.txt', 'utf-8').trimEnd();
 
@@ -93,7 +92,7 @@ async function part2(data: Data): Promise<number> {
 
     fs.mkdirSync(path, { recursive: true });
     fs.writeFileSync(`${path}/${short}.ts`, tsContent);
-    fs.writeFileSync(`${path}/input.txt`, inputCrypt.encrypt(input.data.toString().trimEnd()));
+    fs.writeFileSync(`${path}/input.txt`, input.data.toString().trimEnd());
     fs.writeFileSync(`${path}/sampleData1.txt`, '');
     fs.writeFileSync(`${path}/sampleData2.txt`, '');
 
