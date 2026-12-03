@@ -10,6 +10,15 @@ const defaultDay = new Date().getDate();
 const session = fs.readFileSync('secrets/session.txt', 'utf-8').trimEnd();
 
 (async () => {
+    const argv: string[] = [];
+    const _flags: { [key: string]: string } = {};
+
+    for (const arg of process.argv)
+        if (arg.startsWith('--'))
+            _flags[arg.substring(2)] = arg.split(' ').splice(1).join(" ");
+        else
+            argv.push(arg);
+
     const args = z.tuple([
         z.string(),
         z.string(),
@@ -22,7 +31,11 @@ const session = fs.readFileSync('secrets/session.txt', 'utf-8').trimEnd();
     ])).or(z.tuple([
         z.string(),
         z.string(),
-    ])).parse(process.argv);
+    ])).parse(argv);
+
+    const flags = z.object({
+        inputOnly: z.literal("").optional().transform(v => v !== undefined)
+    }).strict().parse(_flags);
 
     let year, day;
 
@@ -58,43 +71,46 @@ const session = fs.readFileSync('secrets/session.txt', 'utf-8').trimEnd();
 
     const path = `${year}/${day.padStart(2, '0')}_${clean}`;
 
-    const tsContent = `import log from '../../log'
-import { colors } from '../../types'
-import * as g from '../../global';
-
-export default async function ${short}() {
-    log('${fullname}');
-
-    await g.run('${path}', [
-        ['Part 1 test 1', part1, 'sampleData1.txt', 0],
-        ['Part 1', part1, 'input.txt', null],
-        false,
-        ['Part 2 test 1', part2, 'sampleData2.txt', 0],
-        ['Part 2', part2, 'input.txt', null],
-    ], parseData);
-}
-
-type Data = ReturnType<typeof parseData>;
-function parseData(_data: string[]) {
-    return _data;
-}
-
-async function part1(data: Data): Promise<number> {
-    return -Infinity;
-}
-
-async function part2(data: Data): Promise<number> {
-    return -Infinity;
-}`;
-
-    if (fs.existsSync(path))
+    if (fs.existsSync(path) && !flags.inputOnly)
         throw new Error('Path already exists');
 
     fs.mkdirSync(path, { recursive: true });
-    fs.writeFileSync(`${path}/${short}.ts`, tsContent);
     fs.writeFileSync(`${path}/input.txt`, input.data.toString().trimEnd());
-    fs.writeFileSync(`${path}/sampleData1.txt`, '');
-    fs.writeFileSync(`${path}/sampleData2.txt`, '');
 
-    log(colors.fg.green, 'Successfully created: ' + path);
+    if (!flags.inputOnly) {
+        const tsContent = `import log from '../../log'
+        import { colors } from '../../types'
+        import * as g from '../../global';
+        
+        export default async function ${short}() {
+            log('${fullname}');
+            
+            await g.run('${path}', [
+                ['Part 1 test 1', part1, 'sampleData1.txt', 0],
+                ['Part 1', part1, 'input.txt', null],
+                false,
+                ['Part 2 test 1', part2, 'sampleData2.txt', 0],
+                ['Part 2', part2, 'input.txt', null],
+                ], parseData);
+                }
+                
+                type Data = ReturnType<typeof parseData>;
+                function parseData(_data: string[]) {
+                    return _data;
+                    }
+                    
+                    async function part1(data: Data): Promise<number> {
+                        return -Infinity;
+                        }
+                        
+                        async function part2(data: Data): Promise<number> {
+                            return -Infinity;
+                            }`;
+
+        fs.writeFileSync(`${path}/${short}.ts`, tsContent);
+        fs.writeFileSync(`${path}/sampleData1.txt`, '');
+        fs.writeFileSync(`${path}/sampleData2.txt`, '');
+    }
+
+    log(colors.fg.green, 'Successfully created: ' + path + (flags.inputOnly ? ' (input only)' : ''));
 })();

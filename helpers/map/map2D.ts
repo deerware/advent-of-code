@@ -194,9 +194,9 @@ export function posKey(pos: Pos) {
     return `x${pos[0]}y${pos[1]}`;
 }
 
-export function isWithinBounds<T>(pos: Pos, map: T[][]): boolean;
+export function isWithinBounds<T>(pos: Pos, map: string[] | T[][]): boolean;
 export function isWithinBounds<T>(pos: Pos, xDim: number, yDim: number): boolean;
-export function isWithinBounds<T>(pos: Pos, xDimOrMap: number | T[][], yDim?: number): boolean {
+export function isWithinBounds<T>(pos: Pos, xDimOrMap: number | string[] | T[][], yDim?: number): boolean {
     if (typeof xDimOrMap === "number" && yDim) {
         const xDim = xDimOrMap;
 
@@ -222,9 +222,23 @@ export function forEach<T>(map: T[][], callback: ((tile: T, pos: Pos) => boolean
     }
 }
 
-export function tile<T>(map: T[][], pos: Pos, newVal?: T) {
+export function tile(map: string[], pos: Pos): string;
+export function tile<T>(map: T[][], pos: Pos, newVal?: T): T;
+export function tile<T>(map: string[] | T[][], pos: Pos, newVal?: T): string | T {
     if (newVal !== undefined)
-        map[pos[1]][pos[0]] = newVal;
+        if (typeof map[pos[1]] === "string")
+            throw new Error("Invalid invocation.");
+        else
+            (map[pos[1]] as T[])[pos[0]] = newVal;
 
     return map[pos[1]][pos[0]];
+}
+
+export function pos(arr: number[], invert = false) {
+    if (arr.length != 2)
+        throw new Error('Invalid pos.');
+
+    return (invert ?
+        [arr[1], arr[0]] :
+        [arr[0], arr[1]]) as Pos;
 }

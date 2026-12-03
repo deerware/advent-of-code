@@ -6,16 +6,16 @@ export default async function fulminatingfarmland() {
     log('Day 2: Fulminating Farmland');
 
     await g.run('2026/02_Fulminating_Farmland', [
-        ['Part 1 test 1', part1, 'sampleData0.txt', 16], // obbvb
-        ['Part 1 test 2', part1, 'sampleData1.txt', 11], // roygbv
-        ['Part 1 test 3', part1, 'sampleData2.txt', 30], // vbgyor
-        ['Part 1 test 4', part1, 'sampleData3.txt', 35], // vvvvvv
+        ['Part 1 test 1', part1, 'sampleData/sampleData0.txt', 16], // obbvb
+        ['Part 1 test 2', part1, 'sampleData/sampleData1.txt', 11], // roygbv
+        ['Part 1 test 3', part1, 'sampleData/sampleData2.txt', 30], // vbgyor
+        ['Part 1 test 4', part1, 'sampleData/sampleData3.txt', 35], // vvvvvv
         ['Part 1', part1, 'input.txt', 3625],
         null,
-        ['Part 2 test 1', part2, 'sampleData4.txt', 32], // rybryb -> rrbbyy
-        ['Part 2 test 2', part2, 'sampleData5.txt', 33], // vrvbvg -> rvvvbg
-        ['Part 2 test 3', part2, 'sampleData6.txt', 55], // groovyyoyo
-        ['Part 2 test 4', part2, 'sampleData7.txt', 103], // roygbvroygbvroygbv
+        ['Part 2 test 1', part2, 'sampleData/sampleData4.txt', 32], // rybryb -> rrbbyy
+        ['Part 2 test 2', part2, 'sampleData/sampleData5.txt', 33], // vrvbvg -> rvvvbg
+        ['Part 2 test 3', part2, 'sampleData/sampleData6.txt', 55], // groovyyoyo
+        ['Part 2 test 4', part2, 'sampleData/sampleData7.txt', 103], // roygbvroygbvroygbv
         ['Part 2', part2, 'input.txt', 6007],
     ], parseData);
 }
@@ -55,11 +55,14 @@ async function part2(program: Data, startsAt = 'r'): Promise<number> {
         const current = program[i];
         let nb = prev;
         for (let j = 0; ; j = 1) { // No need to increment, does it help? Idk, idc.
-            if (j) nb = nextBest(nb);
+            if (j)
+                nb = nextBest(nb);
 
             const nbi = program.indexOf(nb, i);
-            if (nbi < 0) continue; // Next best not found, search for next
-            if (nbi == i) break; // Next best already in place
+            if (nbi < 0)
+                continue; // Next best not found, search for next
+            if (nbi == i)
+                break; // Next best already in place
 
             program = replaceAt(program, i, nb);
             program = replaceAt(program, nbi, current);
