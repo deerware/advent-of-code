@@ -19,3 +19,8 @@ export default function strBetween(str: string, startStr: string, endStr: string
 
     return str.substring(pos, i2);
 }
+
+// https://stackoverflow.com/a/1431113
+export function replaceAt(text: string, index: number, replacement: string) {
+    return text.substring(0, index) + replacement + text.substring(index + replacement.length);
+}

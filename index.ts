@@ -1,6 +1,7 @@
 import dustyshed from './2026/01_Dusty_Shed/dustyshed';
 import fulminatingfarmland from './2026/02_Fulminating_Farmland/fulminatingfarmland';
 import foggyforest from './2026/03_Foggy_Forest/foggyforest';
+import perilouspier from './2026/04_Perilous_Pier/perilouspier';
 import log from './log';
 
 
@@ -8,7 +9,8 @@ import log from './log';
     try {
         // await dustyshed();
         // await fulminatingfarmland();
-        await foggyforest();
+        // await foggyforest();
+        await perilouspier();
     } catch (e) {
         log('Error:', (e as any).message);
     }
