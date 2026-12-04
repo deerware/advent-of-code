@@ -9,8 +9,8 @@ export default async function perilouspier() {
     await g.run('2026/04_Perilous_Pier', [
         ['Part 1 test 1', part1, 'sampleData1.txt', 16],
         ['Part 1', part1, 'input.txt', 8048],
-        false,
-        ['Part 2 test 1', part2, 'sampleData2.txt', 0],
+        null,
+        ['Part 2 test 1', part2, 'sampleData2.txt', 16],
         ['Part 2', part2, 'input.txt', null],
     ], parseData);
 }
@@ -20,7 +20,9 @@ function parseData(_data: string[]) {
     return _data;
 }
 
-const VALID = 'roygbv';
+const SYMBOLS = 'roygbv';
+const FIRST_SYMBOL = SYMBOLS[0];
+const LAST_SYMBOL = SYMBOLS[SYMBOLS.length - 1];
 
 async function part1(data: Data): Promise<number> {
     let instructions = 0;
@@ -31,32 +33,41 @@ async function part1(data: Data): Promise<number> {
 }
 
 async function part2(data: Data): Promise<number> {
-    return -Infinity;
+    return part1([data.join('')]);
 }
 
 function resolve(line: string) {
     let pattern = '';
 
     do {
-        pattern = getNextCode(pattern);
+        pattern = getNextCode(pattern, line);
     } while (!matches(line, pattern))
 
     return pattern.length;
 }
 
-function getNextCode(code: string) {
-    let pos = code.length;
-    while (true) {
-        pos -= 1;
-        if (pos < 0)
-            return 'r' + code;
+function getNextCode(code: string, line: string) {
+    for (let i = 0; i < code.length; i++) {
+        if (line[i] !== '?')
+            continue
 
-        const char = code[pos];
-        if (VALID.indexOf(char) < 5)
-            return replaceAt(code, pos, VALID[VALID.indexOf(char) + 1]);
+        if (code[i] == LAST_SYMBOL) {
+            // console.log(`70 ${code} = replaceAt(${code}, ${i}, ${FIRST_SYMBOL});`)
+            code = replaceAt(code, i, FIRST_SYMBOL);
+            continue;
+        }
 
-        code = replaceAt(code, pos, 'r');
+        // console.log(`75 replaceAt(${code}, ${i}, SYMBOLS[SYMBOLS.indexOf(${code[i]}) + 1]); // ${SYMBOLS[SYMBOLS.indexOf(code[i]) + 1]}`)
+        code = replaceAt(code, i, SYMBOLS[SYMBOLS.indexOf(code[i]) + 1]);
+        return code;
     }
+
+    if (line[code.length] == '?')
+        code += FIRST_SYMBOL
+    else
+        code += line[code.length];
+
+    return code;
 }
 
 function matches(input: string, pattern: string) {
