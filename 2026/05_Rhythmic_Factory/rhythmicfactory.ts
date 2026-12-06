@@ -3,6 +3,8 @@ import { colors } from '../../types'
 import * as g from '../../global';
 import { isNoSubstitutionTemplateLiteral, OperationCanceledException } from 'typescript';
 import { matchFromAbsolutePaths } from 'tsconfig-paths';
+import memoize from '../../helpers/memoize';
+import { error } from 'console';
 
 export default async function rhythmicfactory() {
     log('Day 5: Rhythmic Factory');
@@ -10,8 +12,8 @@ export default async function rhythmicfactory() {
     await g.run('2026/05_Rhythmic_Factory', [
         ['Part 1 test 1', part1, 'sampleData1.txt', 4268],
         ['Part 1', part1, 'input.txt', 18957],
-        false,
-        ['Part 2 test 1', part2, 'sampleData2.txt', 0],
+        null,
+        ['Part 2 test 1', part2, 'sampleData1.txt', 35332647],
         ['Part 2', part2, 'input.txt', null],
     ], parseData);
 }
@@ -96,24 +98,38 @@ function parseButton(button: string): Button {
     throw new Error('Invalid button: ' + button);
 }
 
+// const pressButton = memoize(_pressButton, (number: number, button: Button) => { return `${number}:${buttonKey(button)}` });
+// function _pressButton(number: number, button: Button) {
 function pressButton(number: number, button: Button) {
-    switch (button.type) {
-        case OPERATIONS.APPEND:
-            return number * 10 + button.num;
+    if (button.type == OPERATIONS.APPEND)
+        return number * 10 + button.num;
+    if (button.type == OPERATIONS.MULTIPLY)
+        return number * button.num;
+    if (button.type == OPERATIONS.DIVIDE)
+        return Math.floor(number / button.num);
+    if (button.type == OPERATIONS.BKSP)
+        return Math.floor(number / 10);
+    if (button.type == OPERATIONS.OCTAL)
+        return parseInt(number.toString(8));
+    if (button.type == OPERATIONS.TRANSFORM)
+        return parseInt(number.toString().split(button.from.toString()).join(button.to.toString()));
 
-        case OPERATIONS.MULTIPLY:
-            return number * button.num;
+    throw new Error('Invalid button ' + JSON.stringify(button));
+}
 
-        case OPERATIONS.DIVIDE:
-            return Math.floor(number / button.num);
+function buttonKey(button: Button) {
+    if (button.type == OPERATIONS.APPEND)
+        return `[+${button.num}]`;
+    if (button.type == OPERATIONS.MULTIPLY)
+        return `[*${button.num}]`;
+    if (button.type == OPERATIONS.DIVIDE)
+        return `[/${button.num}]`;
+    if (button.type == OPERATIONS.TRANSFORM)
+        return `[${button.from}->${button.to}]`;
+    if (button.type == OPERATIONS.BKSP)
+        return 'bksp';
+    if (button.type == OPERATIONS.OCTAL)
+        return 'oct';
 
-        case OPERATIONS.BKSP:
-            return Math.floor(number / 10);
-
-        case OPERATIONS.OCTAL:
-            return parseInt(number.toString(8));
-
-        case OPERATIONS.TRANSFORM:
-            return parseInt(number.toString().split(button.from.toString()).join(button.to.toString()));
-    }
+    throw new Error('Invalid button ' + JSON.stringify(button));
 }
