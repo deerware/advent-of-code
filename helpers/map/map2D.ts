@@ -242,3 +242,38 @@ export function pos(arr: number[], invert = false) {
         [arr[1], arr[0]] :
         [arr[0], arr[1]]) as Pos;
 }
+
+export function transposeMap<T>(map: T[][]) {
+    const newMap: T[][] = []
+    for (let c = 0; c < map[0].length; c++) {
+        newMap[c] = [];
+        for (let r = 0; r < map.length; r++)
+            newMap[c][r] = map[r][c];
+    }
+
+    return newMap;
+}
+
+// Limit: only for square maps
+export function rotateMap<T>(map: T[][]) {
+    const newMap: T[][] = [];
+    for (let r = 0; r < map.length; r++)
+        newMap[r] = [];
+
+    for (let r = 0; r < map.length; r++)
+        for (let c = 0; c < map[r].length; c++)
+            newMap[c][map.length - r - 1] = map[r][c];
+
+    return newMap;
+}
+
+export function mirrorMapL2R<T>(map: T[][]) {
+    const newMap: T[][] = [];
+    for (let r = 0; r < map.length; r++) {
+        newMap[r] = [];
+
+        for (let c = 0; c < map[r].length; c++)
+            newMap[r][map[r].length - c - 1] = map[r][c];
+    }
+    return newMap;
+}

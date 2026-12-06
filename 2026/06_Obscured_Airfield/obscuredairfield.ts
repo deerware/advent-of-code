@@ -2,21 +2,24 @@ import log from '../../log'
 import { colors } from '../../types'
 import * as g from '../../global';
 import { textChangeRangeIsUnchanged } from 'typescript';
+import { DIR8, manhattan, mirrorMapL2R, Pos, rotateMap } from '../../helpers/map/map2D';
+import { dir } from '../../helpers/map/cartesian';
 
 export default async function obscuredairfield() {
     log('Day 6: Obscured Airfield');
 
     await g.run('2026/06_Obscured_Airfield', [
-        ['Part 1 test 1', part1, 'sampleData1.txt', 6],
-        ['Part 1 test 2', part1, 'sampleData1_2.txt', 13],
-        ['Part 1', part1, 'input.txt', 987],
-        false,
-        ['Part 2 test 1', part2, 'sampleData2.txt', 0],
-        ['Part 2', part2, 'input.txt', null],
-    ], parseData);
+        g.e('Part 1 test 1', part1, 'sampleData1.txt', 6),
+        g.e('Part 1 test 2', part1, 'sampleData1_2.txt', 13),
+        g.e('Part 1', part1, 'input.txt', 987),
+        null,
+        g.e('Part 2 test 1', part2, 'sampleData1.txt', '12,22', [11, 20], [10, 22], 7),
+        g.e('Part 2', part2, 'input.txt', '31,53', [47, 30], [29, 59], 2026),
+    ], parseData, true);
 }
 
 type Data = ReturnType<typeof parseData>;
+type Map = number[][];
 function parseData(_data: string[]) {
     const connections: { [key: number]: number[] } = {};
 
@@ -59,8 +62,10 @@ function parseData(_data: string[]) {
     return { connections, corners, edges, middles };
 }
 
-async function part1(data: Data): Promise<number> {
-    const map: number[][] = [];
+function createMap(_data: Data): Map {
+    const map: Map = [];
+
+    const data = JSON.parse(JSON.stringify(_data));
 
     map[0] = [data.corners.pop()!];
 
@@ -134,14 +139,53 @@ async function part1(data: Data): Promise<number> {
         for (let c = 1; c < map[r].length; c++)
             map[r][c] = findMiddle(data, map[r][c - 1], map[r - 1][c], map[r - 1][c - 1]);
 
-    // Find smack in the middle
-    return map[(map.length - 1) / 2][(map[0].length - 1) / 2]
-
-    return -Infinity;
+    return map
 }
 
-async function part2(data: Data): Promise<number> {
-    return -Infinity;
+async function part1(data: Data): Promise<number> {
+    const map = createMap(data);
+
+    // Find the very middle
+    return map[(map.length - 1) / 2][(map[0].length - 1) / 2];
+}
+
+async function part2(data: Data, pos1: Pos, pos2: Pos, search: number, mirror = 0): Promise<string> {
+    let map = createMap(data);
+
+    if (mirror == 1)
+        map = mirrorMapL2R(map);
+    if (mirror == 2)
+        map = mirrorMapL2R(rotateMap(map));
+    if (mirror > 2)
+        throw new Error("Points out of place even after mirroring.");
+
+    const rel = dir(pos1, pos2);
+    let p1, p2
+
+    for (let attempt = 0; ; attempt++) {
+        if (attempt >= 4)
+            throw new Error('Valid rotation not found');
+
+        p1 = findPos(map, 1);
+        p2 = findPos(map, 2);
+
+        if (dir(p1, p2) == rel)
+            break;
+
+        map = rotateMap(map);
+    }
+
+    const found = findPos(map, search);
+
+    const diffX = pos1[0] - p1[0];
+    const diffY = pos1[1] - p1[1];
+
+    const p2offset = [p2[0] + diffX, p2[1] + diffY] as Pos
+
+    if (dir(p2offset, pos2) !== null)
+        return part2(data, pos1, pos2, search, mirror + 1);
+
+    return `${found[0] + diffX},${found[1] + diffY}`;
 }
 
 function findNeighbourEdge(data: Data, prev: number, ...ignore: number[]): number | false {
@@ -175,4 +219,12 @@ function findMiddle(data: Data, left: number, top: number, topleft: number): num
             return conn;
 
     throw new Error('Middle not found');
+}
+
+function findPos(map: Map, id: number) {
+    for (let r = 0; r < map.length; r++)
+        if (map[r].indexOf(id) !== -1)
+            return [map[r].indexOf(id), map.length - r - 1] as Pos;
+
+    throw new Error("Point not found");
 }
