@@ -2,6 +2,7 @@ import dustyshed from './2026/01_Dusty_Shed/dustyshed';
 import fulminatingfarmland from './2026/02_Fulminating_Farmland/fulminatingfarmland';
 import foggyforest from './2026/03_Foggy_Forest/foggyforest';
 import perilouspier from './2026/04_Perilous_Pier/perilouspier';
+import rhythmicfactory from './2026/05_Rhythmic_Factory/rhythmicfactory';
 import log from './log';
 
 
@@ -10,7 +11,8 @@ import log from './log';
         // await dustyshed();
         // await fulminatingfarmland();
         // await foggyforest();
-        await perilouspier();
+        // await perilouspier();
+        await rhythmicfactory();
     } catch (e) {
         log('Error:', (e as any).message);
     }
