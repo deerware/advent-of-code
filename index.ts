@@ -13,8 +13,8 @@ import log from './log';
         // await fulminatingfarmland();
         // await foggyforest();
         // await perilouspier();
-        // await rhythmicfactory();
-        await obscuredairfield();
+        await rhythmicfactory();
+        // await obscuredairfield();
     } catch (e) {
         log('Error:', (e as any).message);
     }

@@ -14,7 +14,7 @@ export default async function rhythmicfactory() {
         ['Part 1', part1, 'input.txt', 18957],
         null,
         ['Part 2 test 1', part2, 'sampleData1.txt', 35332647],
-        ['Part 2', part2, 'input.txt', null],
+        ['Part 2', part2, 'input.txt', 40767683],
     ], parseData);
 }
 
@@ -67,7 +67,14 @@ async function part1(data: Data): Promise<number> {
 }
 
 async function part2(data: Data): Promise<number> {
-    return -Infinity;
+    isReachable.clear();
+
+    let sum = 0;
+    for (let i = 0; i <= 9999; i++) {
+        if (isReachable(i, data))
+            sum += i;
+    }
+    return sum;
 }
 
 function parseButton(button: string): Button {
@@ -98,8 +105,6 @@ function parseButton(button: string): Button {
     throw new Error('Invalid button: ' + button);
 }
 
-// const pressButton = memoize(_pressButton, (number: number, button: Button) => { return `${number}:${buttonKey(button)}` });
-// function _pressButton(number: number, button: Button) {
 function pressButton(number: number, button: Button) {
     if (button.type == OPERATIONS.APPEND)
         return number * 10 + button.num;
@@ -132,4 +137,23 @@ function buttonKey(button: Button) {
         return 'oct';
 
     throw new Error('Invalid button ' + JSON.stringify(button));
+}
+
+const isReachable = memoize(_isReachable, (num: number) => num.toString())
+function _isReachable(num: number, buttons: Button[], visited: number[] = []): boolean {
+    for (let i = 0; i <= 9999; i++) {
+        if (visited.includes(i))
+            continue;
+
+        for (const button of buttons)
+            if (pressButton(i, button) === num) {
+                if (i === 0)
+                    return true;
+
+                if (isReachable(i, buttons, [...visited, i]))
+                    return true;
+            }
+    }
+
+    return false;
 }
