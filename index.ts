@@ -4,6 +4,7 @@ import foggyforest from './2026/03_Foggy_Forest/foggyforest';
 import perilouspier from './2026/04_Perilous_Pier/perilouspier';
 import rhythmicfactory from './2026/05_Rhythmic_Factory/rhythmicfactory';
 import obscuredairfield from './2026/06_Obscured_Airfield/obscuredairfield';
+import lavaflows from './2026/07_Lava_Flows/lavaflows';
 import log from './log';
 
 
@@ -13,8 +14,9 @@ import log from './log';
         // await fulminatingfarmland();
         // await foggyforest();
         // await perilouspier();
-        await rhythmicfactory();
+        // await rhythmicfactory();
         // await obscuredairfield();
+        await lavaflows();
     } catch (e) {
         log('Error:', (e as any).message);
     }
