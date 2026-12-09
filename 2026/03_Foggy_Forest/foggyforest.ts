@@ -18,10 +18,10 @@ export default async function foggyforest() {
         null,
         ['Part 2 test 0', part2, 'sampleData/sampleData1.txt', 1],
         ['Part 2 test 1', part2, 'sampleData/sampleData8.txt', 1],
-        ['Part 2 test 1', part2, 'sampleData/sampleData9.txt', 1],
-        ['Part 2 test 1', part2, 'sampleData/sampleData10.txt', 6],
-        ['Part 2 test 1', part2, 'sampleData/sampleData11.txt', 5],
-        ['Part 2 test 1', part2, 'sampleData/sampleData12.txt', 196],
+        ['Part 2 test 2', part2, 'sampleData/sampleData9.txt', 1],
+        ['Part 2 test 3', part2, 'sampleData/sampleData10.txt', 6],
+        ['Part 2 test 4', part2, 'sampleData/sampleData11.txt', 5],
+        ['Part 2 test 5', part2, 'sampleData/sampleData12.txt', 196],
         ['Part 2', part2, 'input.txt', 1976],
     ], parseData);
 }
