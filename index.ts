@@ -7,6 +7,7 @@ import obscuredairfield from './2026/06_Obscured_Airfield/obscuredairfield';
 import lavaflows from './2026/07_Lava_Flows/lavaflows';
 import wordpass from './2026/08_Word_Pass/wordpass';
 import peacefulparlor from './2026/09_Peaceful_Parlor/peacefulparlor';
+import icyexpanse from './2026/10_Icy_Expanse/icyexpanse';
 import log from './log';
 
 
@@ -20,7 +21,8 @@ import log from './log';
         // await obscuredairfield();
         // await lavaflows(); 
         // await wordpass(); 
-        await peacefulparlor();
+        // await peacefulparlor();
+        await icyexpanse();
     } catch (e) {
         log('Error:', (e as any).message);
     }
