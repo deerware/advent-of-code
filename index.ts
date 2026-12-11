@@ -8,6 +8,7 @@ import lavaflows from './2026/07_Lava_Flows/lavaflows';
 import wordpass from './2026/08_Word_Pass/wordpass';
 import peacefulparlor from './2026/09_Peaceful_Parlor/peacefulparlor';
 import icyexpanse from './2026/10_Icy_Expanse/icyexpanse';
+import sprawlingwarehouse from './2026/11_Sprawling_Warehouse/sprawlingwarehouse';
 import log from './log';
 
 
@@ -22,7 +23,8 @@ import log from './log';
         // await lavaflows(); 
         // await wordpass(); 
         // await peacefulparlor();
-        await icyexpanse();
+        // await icyexpanse();
+        await sprawlingwarehouse();
     } catch (e) {
         log('Error:', (e as any).message);
     }
