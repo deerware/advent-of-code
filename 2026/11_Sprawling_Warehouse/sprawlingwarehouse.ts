@@ -44,15 +44,8 @@ async function part1(data: Data): Promise<number> {
     let acc = 2026;
 
     for (const ins of data) {
-        if (ins.condition) {
-            if (ins.condition.op == CONDITION.LT)
-                if (acc >= ins.condition.val)
-                    continue;
-
-            if (ins.condition.op == CONDITION.GT)
-                if (acc <= ins.condition.val)
-                    continue;
-        }
+        if (!evalCond(acc, ins.condition))
+            continue;
 
         if (ins.op == OPERATION.ADD)
             acc += ins.val;
@@ -64,5 +57,47 @@ async function part1(data: Data): Promise<number> {
 }
 
 async function part2(data: Data): Promise<number> {
-    return -Infinity;
+    data.reverse()
+    let nums = [2026]
+
+    let i = 0;
+    for (const ins of data) {
+        console.log(i++, nums.length);
+        let newNums: number[] = [];
+        if (ins.condition) {
+            for (const num of nums) {
+                if (!evalCond(num, ins.condition))
+                    newNums.push(num);
+
+                const sNum = sourceNum(num, ins);
+                if (evalCond(sNum, ins.condition))
+                    if (!newNums.includes(sNum))
+                        newNums.push(sNum);
+            }
+
+        } else
+            for (const num of nums)
+                newNums.push(sourceNum(num, ins));
+
+        nums = newNums;
+    }
+
+    return nums.length;
+}
+
+function evalCond(num: number, condition: Instruction['condition']) {
+    if (!condition)
+        return true;
+
+    if (condition.op === CONDITION.LT)
+        return num < condition.val;
+
+    return num > condition.val;
+}
+
+function sourceNum(num: number, ins: Instruction) {
+    if (ins.op == OPERATION.ADD)
+        return num - ins.val;
+
+    return ins.val - num;
 }
